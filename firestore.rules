@@ -1,0 +1,21 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // CHANGE THESE to the real admin email(s) you created in Firebase Authentication
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email in ['president@example.com', 'secretary@example.com'];
+    }
+
+    // Public pages: everyone can read, only admins can write
+    match /players/{id}  { allow read: if true; allow write: if isAdmin(); }
+    match /officers/{id} { allow read: if true; allow write: if isAdmin(); }
+    match /members/{id}  { allow read: if true; allow write: if isAdmin(); }
+    match /matches/{id}  { allow read: if true; allow write: if isAdmin(); }
+    match /settings/{id} { allow read: if true; allow write: if isAdmin(); }
+
+    // Private details (address, phone, email, emergency contact): admins only
+    match /private/{id}  { allow read, write: if isAdmin(); }
+  }
+}
