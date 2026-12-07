@@ -201,7 +201,8 @@ dialog#login p{margin:0 0 14px;color:var(--muted);font-size:15px}
 <section id="players">
 <div class="wrap">
 <h2>Player profiles</h2>
-<p class="lead">Filter by position to find a player.</p>
+<p class="lead">Search by name or number, or filter by position.</p>
+<input class="search" id="psearch" type="search" placeholder="Search player name or number" aria-label="Search players" autocomplete="off">
 <div class="chips" id="chips" role="group" aria-label="Filter by position"></div>
 <div class="grid" id="playerGrid"></div>
 </div>
@@ -326,7 +327,8 @@ function fmt(d){return/^\d{4}-\d{2}-\d{2}$/.test(d||"")?new Date(d+"T00:00:00").
 function ro(){$("officerGrid").innerHTML=officers.map(function(o){return '<div class="off"><div class="av">'+(o.photo?'<img src="'+esc(o.photo)+'" alt="Photo of '+esc(o.n)+'">':esc(ini(o.n)))+'</div><h3>'+esc(o.n)+'</h3><span>'+esc(o.role)+'</span></div>'}).join("")}
 function priv(p){var r=isAdmin&&pv[p._id];return r?'<div class="priv">Lives in: '+esc(r.addr)+'<br>Contact: '+esc(r.phone)+'<br>Emergency: '+esc(r.ec)+', '+esc(r.ep)+'</div>':''}
 function chips(){$("chips").innerHTML=poss.map(function(p){return '<button class="chip" aria-pressed="'+(p===cur)+'" data-p="'+p+'">'+(p==="All"?"All players":p+"s")+'</button>'}).join("")}
-function render(){$("playerGrid").innerHTML=players.filter(function(p){return cur==="All"||p.pos===cur}).map(function(p){return '<button class="pcard" aria-expanded="false"><div class="ptop'+(p.photo?' ph':'')+'">'+(p.photo?'<img src="'+esc(p.photo)+'" alt="Photo of '+esc(p.n)+'">':'')+'<em>'+esc(p.pos)+'</em><b>'+esc(p.no||"")+'</b></div><div class="pbody"><h3>'+esc(p.n)+'</h3>'+priv(p)+'</div></button>'}).join("")}
+function render(){$("playerGrid").innerHTML=players.filter(function(p){var q=($("psearch")?$("psearch").value:"").trim().toLowerCase();return(cur==="All"||p.pos===cur)&&(!q||String(p.n||"").toLowerCase().indexOf(q)>-1||String(p.no||"")===q)}).map(function(p){return '<button class="pcard" aria-expanded="false"><div class="ptop'+(p.photo?' ph':'')+'">'+(p.photo?'<img src="'+esc(p.photo)+'" alt="Photo of '+esc(p.n)+'">':'')+'<em>'+esc(p.pos)+'</em><b>'+esc(p.no||"")+'</b></div><div class="pbody"><h3>'+esc(p.n)+'</h3>'+priv(p)+'</div></button>'}).join("")}
+$("psearch").oninput=function(){render()};
 $("chips").onclick=function(e){var b=e.target.closest(".chip");if(!b)return;cur=b.dataset.p;chips();render()};
 $("playerGrid").onclick=function(e){var c=e.target.closest(".pcard");if(!c)return;c.setAttribute("aria-expanded",c.getAttribute("aria-expanded")==="true"?"false":"true")};
 var fx=[{t:"Home",d:"Sat, Dec 12",h:"3:00 PM",o:"Mambajao United",v:"Home ground, Camiguin"},{t:"Friendly",d:"Sun, Dec 20",h:"4:00 PM",o:"Mahinog FC",v:"Home ground, Camiguin"},{t:"Away",d:"Sat, Jan 9",h:"2:30 PM",o:"Catarman FC",v:"Catarman"},{t:"Home",d:"Sat, Jan 23",h:"3:00 PM",o:"Sagay Rovers",v:"Home ground, Camiguin"},{t:"Friendly",d:"Sun, Feb 7",h:"9:00 AM",o:"Cagayan de Oro Select",v:"To be confirmed"}],mf="All",KC={Home:"home",Away:"away",Friendly:"fr"},KL={Home:"Home match",Away:"Away match",Friendly:"Friendly"};
@@ -336,7 +338,7 @@ $("mchips").onclick=function(e){var b=e.target.closest(".chip");if(!b)return;mf=
 function ap(){var e=st.email||CE,sec=st.sec||"2026110274692-83",tin=st.tin||"";CE=e;
 document.querySelectorAll(".mailx").forEach(function(a){a.href="mailto:"+e;a.textContent=e});$("cmail").href="mailto:"+e;
 $("sec1").textContent=sec;$("tin1").textContent=tin;$("tin1").parentElement.style.display=tin?"":"none";$("ftid").textContent="SEC Registered No. "+sec+(tin?" \u00b7 TIN "+tin:"")}
-var W3F_KEY="ddd8a721-235f-4d8c-abf9-ade0aa55a595";
+var W3F_KEY="7c1ae3a4-2295-4b9a-9dc6-6e64a2b9dad6";
 $("cmail").onclick=function(ev){var b=this,t=val("c_topic"),n=val("c_n"),em=val("c_e"),m=$("c_m").value;
 var L=["Name: "+n,"Email: "+em,"Topic: "+t,"","Message:",m];
 b.href="mailto:"+CE+"?subject="+encodeURIComponent("Website inquiry: "+t)+"&body="+encodeURIComponent(L.join("\n"));
