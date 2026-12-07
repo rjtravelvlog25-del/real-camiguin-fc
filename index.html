@@ -336,7 +336,19 @@ $("mchips").onclick=function(e){var b=e.target.closest(".chip");if(!b)return;mf=
 function ap(){var e=st.email||CE,sec=st.sec||"2026110274692-83",tin=st.tin||"";CE=e;
 document.querySelectorAll(".mailx").forEach(function(a){a.href="mailto:"+e;a.textContent=e});$("cmail").href="mailto:"+e;
 $("sec1").textContent=sec;$("tin1").textContent=tin;$("tin1").parentElement.style.display=tin?"":"none";$("ftid").textContent="SEC Registered No. "+sec+(tin?" \u00b7 TIN "+tin:"")}
-$("cmail").onclick=function(){var t=val("c_topic"),L=["Name: "+val("c_n"),"Email: "+val("c_e"),"Topic: "+t,"","Message:",$("c_m").value];this.href="mailto:"+CE+"?subject="+encodeURIComponent("Website inquiry: "+t)+"&body="+encodeURIComponent(L.join("\n"))};
+var W3F_KEY="ddd8a721-235f-4d8c-abf9-ade0aa55a595";
+$("cmail").onclick=function(ev){var b=this,t=val("c_topic"),n=val("c_n"),em=val("c_e"),m=$("c_m").value;
+var L=["Name: "+n,"Email: "+em,"Topic: "+t,"","Message:",m];
+b.href="mailto:"+CE+"?subject="+encodeURIComponent("Website inquiry: "+t)+"&body="+encodeURIComponent(L.join("\n"));
+if(!W3F_KEY||W3F_KEY.indexOf("PASTE_")===0)return;
+ev.preventDefault();
+if(!n||!em||!m){alert("Please fill in your name, email and message.");return}
+var old=b.textContent;b.textContent="Sending...";
+fetch("https://api.web3forms.com/submit",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({access_key:W3F_KEY,subject:"Website inquiry: "+t,from_name:n,name:n,email:em,topic:t,message:m})})
+.then(function(r){return r.json()}).then(function(d){
+if(d.success){b.textContent="Message sent!";$("c_n").value="";$("c_e").value="";$("c_m").value="";setTimeout(function(){b.textContent=old},4000)}
+else throw new Error(d.message)})
+.catch(function(){b.textContent=old;alert("Could not send. Opening your email app instead.");location.href=b.href})};
 $("kit").onclick=function(){var a=document.documentElement.dataset.kit==="away";document.documentElement.dataset.kit=a?"home":"away";this.textContent=a?"Away kit":"Home kit"};
 /* officer tools */
 var COL={p:"players",o:"officers",m:"members",x:"matches"},fxs=fx.slice();
