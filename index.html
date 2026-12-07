@@ -261,6 +261,7 @@ dialog#login p{margin:0 0 14px;color:var(--muted);font-size:15px}
 <div class="full"><button class="btn sm" id="sub" type="button">Save</button><button class="btn sm no" id="clr" type="button">Clear form</button></div>
 </div>
 <div class="msg" id="rmsg" role="status"></div>
+<div class="adm" id="admtools"><h3>Find a player to edit</h3><div class="chips" id="acats" role="group" aria-label="Player category"></div><input class="search" id="asearch" type="search" placeholder="Search player name or number" aria-label="Search players to edit" autocomplete="off"></div>
 <div class="adm" id="adm"><div id="admlist"></div></div>
 <div class="adm" id="stbox"><h3>Club details</h3>
 <div class="rf">
@@ -331,7 +332,7 @@ var FIREBASE_CONFIG={
   appId:"1:355741533975:web:6dc7ad93ceb2ed6feb1952"
 };
 /* ======================================================================== */
-var db=null,auth=null,isAdmin=false,me=null,unsubPriv=null,editId=null,st={},pv={},CE="realcamiguinfc13@gmail.com";
+var db=null,auth=null,isAdmin=false,me=null,unsubPriv=null,editId=null,acat="Open",aq="",st={},pv={},CE="realcamiguinfc13@gmail.com";
 var psample=[{n:"Mark Villanueva",no:1,pos:"Goalkeeper"},{n:"Rey Tan",no:4,pos:"Defender"},{n:"Joel Abella",no:5,pos:"Defender"},{n:"Dennis Cruz",no:8,pos:"Midfielder"},{n:"Paolo Ramos",no:10,pos:"Midfielder"},{n:"Kyle Bacalso",no:7,pos:"Forward"},{n:"Jun Pacaña",no:9,pos:"Forward"},{n:"Ian Lagrimas",no:6,pos:"Midfielder"}];
 var osample=[["Juan Dela Cruz","President"],["Maria Santos","Vice President"],["Pedro Reyes","Secretary"],["Ana Lopez","Treasurer"],["Carlos Mendoza","Head Coach"],["Liza Garcia","Team Manager"]].map(function(o){return{n:o[0],role:o[1]}});
 var msample=[["Juan Dela Cruz","President","Officer","2013"],["Maria Santos","Vice President","Officer","2013"],["Carlos Mendoza","Head Coach","Staff","2014"],["Paolo Ramos","Midfielder","Player","2017"],["Jun Pacaña","Forward","Player","2019"],["Lita Gonzales","Supporter","Supporter","2020"],["Rico Alvarez","Equipment Manager","Staff","2021"]].map(function(m){return{n:m[0],role:m[1],status:m[2],joined:m[3]}});
@@ -391,7 +392,7 @@ $("m_type").onchange=fields;
 function shrinkData(f){return new Promise(function(res,rej){var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var s=Math.min(1,420/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext("2d").drawImage(im,0,0,c.width,c.height);res(c.toDataURL("image/jpeg",.8))};im.onerror=rej;im.src=r.result};r.onerror=rej;r.readAsDataURL(f)})}
 async function upload(id){var f=$(id).files[0];return f?await shrinkData(f):null}
 var MF=["m_n","m_pos","m_no","m_role","m_join","m_addr","m_phone","m_email","m_ec","m_ep","m_photo","m_opp","m_mdate","m_mtime","m_venue"];
-function clearForm(){MF.forEach(function(k){$(k).value=""});$("m_status").value="Player";$("m_cat").value="Open";$("m_mt").value="Home";editId=null;$("m_type").disabled=false;$("sub").textContent="Save";fields()}
+function clearForm(){MF.forEach(function(k){$(k).value=""});$("m_status").value="Player";$("m_cat").value=acat;$("m_mt").value="Home";editId=null;$("m_type").disabled=false;$("sub").textContent="Save";fields()}
 $("clr").onclick=function(){clearForm();say("","")};
 function fmtDay(d){return/^\d{4}-\d{2}-\d{2}$/.test(d||"")?new Date(d+"T00:00:00").toLocaleDateString("en",{weekday:"short",month:"short",day:"numeric"}):(d||"")}
 function fmtTime(t){var m=/^(\d{2}):(\d{2})$/.exec(t||"");if(!m)return t||"";var h=+m[1];return(h%12||12)+":"+m[2]+" "+(h<12?"AM":"PM")}
@@ -412,10 +413,17 @@ if(t!=="x")await db.collection("private").doc(id).set({addr:val("m_addr"),phone:
 say("Saved.","ok");clearForm()}catch(e){console.error(e);say("Could not save. Check your internet and the photo, then try again.","err")}
 btn.disabled=false};
 function adm(){var on=isAdmin&&!!db;$("manage").hidden=!on;if(!on)return;
-function grp(title,arr,t){var sv=arr.filter(function(x){return x._id}),h='<h3>'+title+'</h3>';if(!sv.length)h+='<p class="lead">None saved yet. The page shows sample data until you save your own.</p>';
+var cnt={Open:0,Kids:0};players.forEach(function(x){if(x._id)cnt[(x.cat||"Open")==="Kids"?"Kids":"Open"]++});
+$("acats").innerHTML=["Open","Kids"].map(function(c){return '<button class="chip" type="button" aria-pressed="'+(c===acat)+'" data-c="'+c+'">'+c+' category ('+cnt[c]+')</button>'}).join("");
+function grp(title,arr,t){var sv=arr.filter(function(x){return x._id}),h='<h3>'+title+'</h3>',none='<p class="lead">None saved yet. The page shows sample data until you save your own.</p>';
+if(t==="p"){var q=aq.trim().toLowerCase();h='<h3>Players: '+acat+' category</h3>';none='<p class="lead">'+(sv.length?'No '+acat+' players found'+(q?' for "'+esc(aq.trim())+'"':'')+'.':'None saved yet. The page shows sample data until you save your own.')+'</p>';
+sv=sv.filter(function(x){return(x.cat||"Open")===acat&&(!q||String(x.n||"").toLowerCase().indexOf(q)>-1||String(x.no||"")===q)}).sort(byName)}
+if(!sv.length)h+=none;
 sv.forEach(function(x){var r=pv[x._id]||{},lab=t==="x"?'vs '+esc(x.o)+', '+esc(fmtDay(x.date))+' ('+esc(x.t)+')':'<b>'+esc(x.n)+'</b>'+(x.pos||x.role?', '+esc(x.pos||x.role):'')+(t==="p"?' ['+esc(x.cat||"Open")+']':'')+(r.phone?', '+esc(r.phone):'')+(r.addr?', '+esc(r.addr):'');
 h+='<div class="row"><span>'+(t==="x"?'<b>Real Camiguin FC</b> ':'')+lab+'</span><span><button class="btn sm" data-a="edit" data-t="'+t+'" data-i="'+esc(x._id)+'">Edit</button><button class="btn sm no" data-a="del" data-t="'+t+'" data-i="'+esc(x._id)+'">Delete</button></span></div>'});return h}
 $("admlist").innerHTML=grp("Players",players,"p")+grp("Officers",officers,"o")+grp("Matches",fx,"x")}
+$("acats").onclick=function(e){var b=e.target.closest(".chip");if(!b)return;acat=b.dataset.c;adm()};
+$("asearch").oninput=function(){aq=this.value;adm()};
 $("admlist").onclick=async function(e){var b=e.target.closest("button");if(!b)return;var a=b.dataset.a,id=b.dataset.i,t=b.dataset.t;
 try{if(a==="del"){if(!confirm("Delete this entry? This cannot be undone."))return;await db.collection(COL[t]).doc(id).delete();if(t!=="x")await db.collection("private").doc(id).delete()}
 if(a==="edit"){var x=({p:players,o:officers,m:members,x:fx})[t].filter(function(y){return y._id===id})[0],r=pv[id]||{};clearForm();editId=id;$("m_type").value=t;$("m_type").disabled=true;fields();
