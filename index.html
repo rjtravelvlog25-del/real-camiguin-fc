@@ -315,8 +315,7 @@ var FIREBASE_CONFIG={
 var db=null,auth=null,isAdmin=false,me=null,unsubPriv=null,editId=null,st={},pv={},CE="realcamiguinfc@gmail.com";
 var psample=[{n:"Mark Villanueva",no:1,pos:"Goalkeeper"},{n:"Rey Tan",no:4,pos:"Defender"},{n:"Joel Abella",no:5,pos:"Defender"},{n:"Dennis Cruz",no:8,pos:"Midfielder"},{n:"Paolo Ramos",no:10,pos:"Midfielder"},{n:"Kyle Bacalso",no:7,pos:"Forward"},{n:"Jun Pacaña",no:9,pos:"Forward"},{n:"Ian Lagrimas",no:6,pos:"Midfielder"}];
 var osample=[["Juan Dela Cruz","President"],["Maria Santos","Vice President"],["Pedro Reyes","Secretary"],["Ana Lopez","Treasurer"],["Carlos Mendoza","Head Coach"],["Liza Garcia","Team Manager"]].map(function(o){return{n:o[0],role:o[1]}});
-var msample=[["Juan Dela Cruz","President","Officer","2013"],["Maria Santos","Vice President","Officer","2013"],["Carlos Mendoza","Head Coach","Staff","2014"],["Paolo Ramos","Midfielder","Player","2017"],["Jun Pacaña","Forward","Player","2019"],["Lita Gonzales","Supporter","Supporter","2020"],["Rico Alvarez","Equipment Manager","Staff","2021"]].map(function(m){return{n:m[0],role:m[1],status:m[2],joined:m[3]}});
-var players=psample.slice(),officers=osample.slice(),members=msample.slice(),cur="All",poss=["All","Goalkeeper","Defender","Midfielder","Forward"];
+var players=psample.slice(),officers=osample.slice(),cur="All",poss=["All","Goalkeeper","Defender","Midfielder","Forward"];
 function $(i){return document.getElementById(i)}
 function val(i){return $(i).value.trim()}
 function say(t,k){var m=$("rmsg");m.className="msg "+k;m.textContent=t}
@@ -329,20 +328,17 @@ function chips(){$("chips").innerHTML=poss.map(function(p){return '<button class
 function render(){$("playerGrid").innerHTML=players.filter(function(p){return cur==="All"||p.pos===cur}).map(function(p){return '<button class="pcard" aria-expanded="false"><div class="ptop'+(p.photo?' ph':'')+'">'+(p.photo?'<img src="'+esc(p.photo)+'" alt="Photo of '+esc(p.n)+'">':'')+'<em>'+esc(p.pos)+'</em><b>'+esc(p.no||"")+'</b></div><div class="pbody"><h3>'+esc(p.n)+'</h3>'+priv(p)+'</div></button>'}).join("")}
 $("chips").onclick=function(e){var b=e.target.closest(".chip");if(!b)return;cur=b.dataset.p;chips();render()};
 $("playerGrid").onclick=function(e){var c=e.target.closest(".pcard");if(!c)return;c.setAttribute("aria-expanded",c.getAttribute("aria-expanded")==="true"?"false":"true")};
-function mem(){var t=val("q").toLowerCase(),r=members.filter(function(m){return(m.n+" "+m.role).toLowerCase().indexOf(t)>-1});
-$("mbody").innerHTML=r.map(function(m){return '<tr><td>'+(m.photo?'<img class="ti" src="'+esc(m.photo)+'" alt="">':'')+esc(m.n)+'</td><td>'+esc(m.role)+'</td><td><span class="tag'+(m.status==="Supporter"?" s":"")+'">'+esc(m.status)+'</span></td><td>'+esc(fmt(m.joined))+'</td></tr>'}).join("");$("mempty").hidden=r.length>0}
-$("q").oninput=mem;
 var fx=[{t:"Home",d:"Sat, Dec 12",h:"3:00 PM",o:"Mambajao United",v:"Home ground, Camiguin"},{t:"Friendly",d:"Sun, Dec 20",h:"4:00 PM",o:"Mahinog FC",v:"Home ground, Camiguin"},{t:"Away",d:"Sat, Jan 9",h:"2:30 PM",o:"Catarman FC",v:"Catarman"},{t:"Home",d:"Sat, Jan 23",h:"3:00 PM",o:"Sagay Rovers",v:"Home ground, Camiguin"},{t:"Friendly",d:"Sun, Feb 7",h:"9:00 AM",o:"Cagayan de Oro Select",v:"To be confirmed"}],mf="All",KC={Home:"home",Away:"away",Friendly:"fr"},KL={Home:"Home match",Away:"Away match",Friendly:"Friendly"};
 function mc(){$("mchips").innerHTML=["All","Home","Away","Friendly"].map(function(k){return '<button class="chip" aria-pressed="'+(k===mf)+'" data-k="'+k+'">'+(k==="All"?"All matches":KL[k])+'</button>'}).join("")}
 function mr(){var r=fx.filter(function(x){return mf==="All"||x.t===mf});$("mlist").innerHTML=r.length?r.map(function(x){return '<div class="mt"><div class="md">'+esc(x.d)+'<small>'+esc(x.h)+'</small></div><div><h3>Real Camiguin FC vs '+esc(x.o)+'</h3><p>'+esc(x.v)+'</p></div><span class="k '+KC[x.t]+'">'+KL[x.t]+'</span></div>'}).join(""):'<p class="lead">No matches in this group yet.</p>'}
 $("mchips").onclick=function(e){var b=e.target.closest(".chip");if(!b)return;mf=b.dataset.k;mc();mr()};
 function ap(){var e=st.email||CE,sec=st.sec||"CS-XXXXXXXXXX",tin=st.tin||"XXX-XXX-XXX-000";CE=e;
 document.querySelectorAll(".mailx").forEach(function(a){a.href="mailto:"+e;a.textContent=e});$("cmail").href="mailto:"+e;
-$("sec1").textContent=sec;$("tin1").textContent=tin;$("ftid").textContent="SEC Reg. No. "+sec+" \u00b7 TIN "+tin}
+$("ftid").textContent="SEC Reg. No. "+sec+" \u00b7 TIN "+tin}
 $("cmail").onclick=function(){var t=val("c_topic"),L=["Name: "+val("c_n"),"Email: "+val("c_e"),"Topic: "+t,"","Message:",$("c_m").value];this.href="mailto:"+CE+"?subject="+encodeURIComponent("Website inquiry: "+t)+"&body="+encodeURIComponent(L.join("\n"))};
 $("kit").onclick=function(){var a=document.documentElement.dataset.kit==="away";document.documentElement.dataset.kit=a?"home":"away";this.textContent=a?"Away kit":"Home kit"};
 /* officer tools */
-var COL={p:"players",o:"officers",m:"members",x:"matches"},fxs=fx.slice();
+var COL={p:"players",o:"officers",x:"matches"},fxs=fx.slice();
 function fields(){var t=$("m_type").value;document.querySelectorAll("#mf [data-t]").forEach(function(l){l.hidden=l.dataset.t.indexOf(t)<0})}
 $("m_type").onchange=fields;
 function shrinkData(f){return new Promise(function(res,rej){var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var s=Math.min(1,420/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext("2d").drawImage(im,0,0,c.width,c.height);res(c.toDataURL("image/jpeg",.8))};im.onerror=rej;im.src=r.result};r.onerror=rej;r.readAsDataURL(f)})}
@@ -362,7 +358,6 @@ if(t==="x"){pub={mt:$("m_mt").value,date:val("m_mdate"),time:val("m_mtime"),o:va
 else{pub={n:val("m_n")};var ph=await upload("m_photo");
 if(t==="p"){pub.pos=val("m_pos");pub.no=Number(val("m_no"))||0;pub.joined=val("m_join")}
 if(t==="o")pub.role=val("m_role");
-if(t==="m"){pub.role=val("m_role");pub.status=val("m_status");pub.joined=val("m_join")}
 if(ph)pub.photo=ph}
 await db.collection(COL[t]).doc(id).set(pub,{merge:!!editId});
 if(t!=="x")await db.collection("private").doc(id).set({addr:val("m_addr"),phone:val("m_phone"),email:val("m_email"),ec:val("m_ec"),ep:val("m_ep")});
@@ -372,10 +367,10 @@ function adm(){var on=isAdmin&&!!db;$("manage").hidden=!on;if(!on)return;
 function grp(title,arr,t){var sv=arr.filter(function(x){return x._id}),h='<h3>'+title+'</h3>';if(!sv.length)h+='<p class="lead">None saved yet. The page shows sample data until you save your own.</p>';
 sv.forEach(function(x){var r=pv[x._id]||{},lab=t==="x"?'vs '+esc(x.o)+', '+esc(fmtDay(x.date))+' ('+esc(x.t)+')':'<b>'+esc(x.n)+'</b>'+(x.pos||x.role?', '+esc(x.pos||x.role):'')+(r.phone?', '+esc(r.phone):'')+(r.addr?', '+esc(r.addr):'');
 h+='<div class="row"><span>'+(t==="x"?'<b>Real Camiguin FC</b> ':'')+lab+'</span><span><button class="btn sm" data-a="edit" data-t="'+t+'" data-i="'+esc(x._id)+'">Edit</button><button class="btn sm no" data-a="del" data-t="'+t+'" data-i="'+esc(x._id)+'">Delete</button></span></div>'});return h}
-$("admlist").innerHTML=grp("Players",players,"p")+grp("Officers",officers,"o")+grp("Members",members,"m")+grp("Matches",fx,"x")}
+$("admlist").innerHTML=grp("Players",players,"p")+grp("Officers",officers,"o")+grp("Matches",fx,"x")}
 $("admlist").onclick=async function(e){var b=e.target.closest("button");if(!b)return;var a=b.dataset.a,id=b.dataset.i,t=b.dataset.t;
 try{if(a==="del"){if(!confirm("Delete this entry? This cannot be undone."))return;await db.collection(COL[t]).doc(id).delete();if(t!=="x")await db.collection("private").doc(id).delete()}
-if(a==="edit"){var x=({p:players,o:officers,m:members,x:fx})[t].filter(function(y){return y._id===id})[0],r=pv[id]||{};clearForm();editId=id;$("m_type").value=t;$("m_type").disabled=true;fields();
+if(a==="edit"){var x=({p:players,o:officers,x:fx})[t].filter(function(y){return y._id===id})[0],r=pv[id]||{};clearForm();editId=id;$("m_type").value=t;$("m_type").disabled=true;fields();
 if(t==="x"){$("m_mt").value=x.t;$("m_opp").value=x.o||"";$("m_mdate").value=x.date||"";$("m_mtime").value=x.time||"";$("m_venue").value=x.v||""}
 else{$("m_n").value=x.n;$("m_pos").value=x.pos||"";$("m_no").value=x.no||"";$("m_role").value=x.role||"";$("m_status").value=x.status||"Player";$("m_join").value=/^\d{4}-\d{2}-\d{2}$/.test(x.joined||"")?x.joined:"";
 $("m_addr").value=r.addr||"";$("m_phone").value=r.phone||"";$("m_email").value=r.email||"";$("m_ec").value=r.ec||"";$("m_ep").value=r.ep||""}
@@ -402,12 +397,11 @@ $("lforgot").onclick=async function(){if(!val("l_e")){lmsg("Type your email firs
 try{await auth.sendPasswordResetEmail(val("l_e"));lmsg("If that email is registered, a reset link was sent. Check spam too.","ok")}catch(err){lmsg(authMsg(err.code),"err")}};
 
 /* ---- start ---- */
-ro();chips();render();mem();mc();mr();fields();
+ro();chips();render();mc();mr();fields();
 (function(){if(!cfgOK())return;
 try{firebase.initializeApp(FIREBASE_CONFIG);db=firebase.firestore();auth=firebase.auth()}catch(e){console.error(e);db=null;return}
 sb("players",function(e,a){players=e?psample.slice():a.sort(function(x,y){return(x.no||99)-(y.no||99)});render();adm()});
 sb("officers",function(e,a){officers=e?osample.slice():a.sort(byName);ro();adm()});
-sb("members",function(e,a){members=e?msample.slice():a.sort(byName);mem();adm()});
 sb("matches",function(e,a){fx=e?fxs.slice():a.sort(byDate).map(function(x){return{_id:x._id,t:x.mt||"Home",date:x.date,time:x.time,d:fmtDay(x.date),h:fmtTime(x.time),o:x.o,v:x.v||"To be confirmed"}});mr();adm()});
 db.collection("settings").doc("club").onSnapshot(function(d){st=d.exists?d.data():{};ap();$("s_email").value=st.email||"";$("s_sec").value=st.sec||"";$("s_tin").value=st.tin||""},function(){});
 auth.onAuthStateChanged(function(u){me=u;isAdmin=!!u;pv={};if(unsubPriv){unsubPriv();unsubPriv=null}ui();
