@@ -362,7 +362,7 @@ var CLUB_VIDEO="https://youtube.com/shorts/7xNA2aGiiIw";/* optional: paste a You
 var vlast=null;
 function vshow(u){u=(u||"").trim();if(u===vlast)return;vlast=u;var h="",m;
 if(/^https?:\/\//i.test(u)){
-if(m=u.match(/(?:youtube\.com\/(?:watch\?(?:[^#]*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([\w-]{11})/))h='<iframe src="https://www.youtube-nocookie.com/embed/'+m[1]+'?rel=0&autoplay=1&mute=1&playsinline=1" title="Real Camiguin FC video" allow="autoplay;accelerometer;encrypted-media;picture-in-picture;fullscreen" allowfullscreen loading="lazy"></iframe>';
+if(m=u.match(/(?:youtube\.com\/(?:watch\?(?:[^#]*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([\w-]{11})/))h='<iframe src="https://www.youtube-nocookie.com/embed/'+m[1]+'?rel=0&autoplay=1&mute=1&playsinline=1&loop=1&playlist='+m[1]+'" title="Real Camiguin FC video" allow="autoplay;accelerometer;encrypted-media;picture-in-picture;fullscreen" allowfullscreen loading="lazy"></iframe>';
 else if(/facebook\.com|fb\.watch/i.test(u))h='<iframe src="https://www.facebook.com/plugins/video.php?href='+encodeURIComponent(u)+'&show_text=false&width=860" title="Real Camiguin FC video" allow="encrypted-media;picture-in-picture;fullscreen" allowfullscreen loading="lazy"></iframe>';
 else if(/\.(mp4|webm|ogg)(\?.*)?$/i.test(u))h='<video controls playsinline preload="metadata" src="'+esc(u)+'"></video>'}
 else if(/^[\w\-./]+\.(mp4|webm|ogg)$/i.test(u))h='<video controls playsinline preload="metadata" src="'+esc(u)+'"></video>';
