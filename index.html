@@ -225,6 +225,21 @@ nav img{margin-right:0;flex:none}
 @media (min-width:640px) and (max-width:1160px){.nl.open{grid-template-columns:repeat(3,1fr)}}
 .brand{display:flex;flex:none;padding:0!important;margin:0!important;background:none!important;border-radius:6px}.brand img{display:block}
 .ctag{display:inline-block;font:600 12px Barlow,sans-serif;padding:2px 10px;border-radius:999px;background:var(--gr);color:#F5CF4A;margin:0 0 6px}
+
+/* ---- Achievements: small player-style cards, tap to open the picture ---- */
+#gr_a{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:16px}
+#gr_a .tcard{min-width:0}
+#gr_a .tmedia.aph{position:relative;display:block;background:#000}
+#gr_a .tmedia.aph button{aspect-ratio:4/5;display:block;width:100%}
+#gr_a .tmedia.aph img{object-position:50% 18%}
+.pcount{position:absolute;right:8px;bottom:8px;font:600 12px Barlow,sans-serif;background:rgba(0,0,0,.65);color:#fff;padding:2px 9px;border-radius:999px;pointer-events:none}
+#gr_a .tmeta{padding:10px 12px}
+#gr_a .tt{font-size:clamp(14px,3.8vw,17px);overflow-wrap:anywhere}
+#gr_a .tmeta b{font-size:14px}
+#gr_a .tmeta p,#gr_a .tmeta .tp{font-size:13px;overflow-wrap:anywhere}
+#gr_a .tvt{aspect-ratio:16/9}
+#lbc img+img{margin-top:10px}
+@media (max-width:560px){#gr_a{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#gr_a .tmeta{padding:9px 10px}}
 </style>
 </head>
 <body>
@@ -604,6 +619,7 @@ else if(/\.(mp4|webm|ogg)(\?.*)?$/i.test(u)){o.html='<video controls autoplay pl
 return o}
 function card(k,x){var ph=x.photos||[],v=vinfo(x.video),id=esc(x._id),dk=' data-k="'+k+'" data-id="'+id+'"';
 var med=ph.length?'<div class="tmedia'+(ph.length===1?' one':'')+'">'+ph.map(function(p,i){return '<button type="button"'+dk+' data-p="'+i+'" aria-label="Open photo '+(i+1)+'"><img src="'+esc(p)+'" alt="'+esc(x.title||TL[k])+' photo, '+esc(fmt(x.date))+'" loading="lazy"></button>'}).join("")+'</div>':"";
+if(k==="a"&&ph.length)med='<div class="tmedia one aph"><button type="button'+'"'+dk+' data-p="0" data-all="1" aria-label="Open photos"><img src="'+esc(ph[0])+'" alt="'+esc(x.title||"Award")+' photo" loading="lazy"></button>'+(ph.length>1?'<span class="pcount">'+ph.length+' photos</span>':'')+'</div>';
 var vid=x.video?'<button type="button" class="tvt"'+dk+' data-v="1" aria-label="Play video">'+(v.thumb?'<img src="'+esc(v.thumb)+'" alt="" loading="lazy">':"")+'<span class="play" aria-hidden="true">&#9654;</span><em>Watch video</em></button>':"";
 return '<article class="tcard'+(k==="a"?' aw':'')+'">'+med+vid+'<div class="tmeta">'+(k==="a"?'<span class="ctag">'+esc(x.cat||"Open")+'</span><br>':'')+(x.title?'<h3 class="tt">'+esc(x.title)+'</h3>':'')+'<b>'+esc(fmt(x.date))+'</b>'+(x.players?'<p class="tp">Awarded to: '+esc(x.players)+'</p>':'')+(x.note?'<p>'+esc(x.note)+'</p>':'')+'</div></article>'}
 function tr(k){var z=S[k],c=GAL[k],any=z.r.a.length||z.o.a.length;var keep=c.cats&&z.cat!=="All";$(c.sec).hidden=keep?false:!any;$(c.nav).hidden=keep?false:!any;
@@ -627,6 +643,7 @@ async function loadAll(k){await loadG(k,"r",true);if(GAL[k].hide){if(!S[k].r.a.l
 function loadEvery(){Object.keys(GAL).forEach(function(k){loadAll(k)})}
 function openT(e){var b=e.target.closest("button");if(!b||!b.dataset.id)return;var x=gall(b.dataset.k).filter(function(y){return y._id===b.dataset.id})[0];if(!x)return;var c=$("lbc");
 if(b.dataset.v){var v=vinfo(x.video);if(!v.html){window.open(x.video,"_blank","noopener");return}c.innerHTML='<div class="lbv '+(v.vert?"v":"h")+'">'+v.html+'</div>'}
+else if(b.dataset.all){c.innerHTML=x.photos.map(function(u){return '<img src="'+esc(u)+'" alt="'+esc(x.title||"Photo")+'">'}).join("")}
 else{c.innerHTML='<img src="'+esc(x.photos[+b.dataset.p])+'" alt="Photo">'}
 $("lb").showModal()}
 Object.keys(GAL).forEach(function(k){var c=GAL[k];
