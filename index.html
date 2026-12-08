@@ -611,7 +611,7 @@ $("om_"+k).hidden=z.o.done||!z.o.a.length}}
 async function loadG(k,g,reset){var z=S[k][g],c=GAL[k];if(!db||z.busy)return;z.busy=true;
 try{if(reset){z.a=[];z.last=null;z.done=false}
 var q=db.collection(c.col);if(c.hide)q=g==="r"?q.where("date",">=",cutoff()):q.where("date","<",cutoff());
-q=q.orderBy("date","desc");if(z.last)q=q.startAfter(z.last);
+q=q.orderBy("date","asc");if(z.last)q=q.startAfter(z.last);
 var r=await q.limit(TPAGE).get();
 r.docs.forEach(function(d){var x=d.data();x._id=d.id;z.a.push(x)});
 if(r.docs.length)z.last=r.docs[r.docs.length-1];z.done=r.docs.length<TPAGE}
@@ -659,7 +659,7 @@ catch(e){console.error(e);tsay("Could not post. Check your internet and try agai
 b.disabled=false};
 function tadm(){var el=$("t_list");if(!isAdmin||!db){el.innerHTML="";return}
 var L=[];Object.keys(GAL).forEach(function(k){gall(k).forEach(function(x){L.push([k,x])})});
-L.sort(function(a,b){return String(b[1].date).localeCompare(String(a[1].date))});
+L.sort(function(a,b){return String(a[1].date).localeCompare(String(b[1].date))});
 el.innerHTML=L.length?L.map(function(r){var k=r[0],x=r[1],n=(x.photos||[]).length;return '<div class="row"><span><b>'+TL[k]+'</b>: '+esc(fmt(x.date))+(x.title?', '+esc(x.title):'')+' ('+n+' photo'+(n===1?'':'s')+(x.video?', video':'')+')</span><span><button class="btn sm no" data-k="'+k+'" data-i="'+esc(x._id)+'">Delete</button></span></div>'}).join(""):'<p class="lead">Nothing posted yet.</p>'}
 $("t_list").onclick=async function(e){var b=e.target.closest("button");if(!b||!b.dataset.i)return;if(!confirm("Delete this post? This cannot be undone."))return;
 try{await db.collection(GAL[b.dataset.k].col).doc(b.dataset.i).delete();loadAll(b.dataset.k)}catch(x){console.error(x);tsay("Could not delete. Try again.","err")}};
