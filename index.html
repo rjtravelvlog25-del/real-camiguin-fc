@@ -414,9 +414,9 @@ nav img{margin-right:0;flex:none}
 <label class="full">Message<textarea id="c_m"></textarea></label>
 <div class="full"><a class="btn sm" id="cmail" href="mailto:realcamiguinfc13@gmail.com">Send message</a></div>
 </div>
-<details><summary>How can I join the club?</summary><p>Send us a message with your position and playing experience. An officer will reply by email.</p></details>
-<details><summary>Can my business sponsor the club?</summary><p>Yes. Choose Sponsorship in the message form and tell us how you would like to help.</p></details>
-<details><summary>Where can I see the club’s officers and players?</summary><p>Scroll up to the Officers and Player profiles sections on this page.</p></details>
+<details name="faq"><summary>How can I join the club?</summary><p>Send us a message with your position and playing experience. An officer will reply by email.</p></details>
+<details name="faq"><summary>Can my business sponsor the club?</summary><p>Yes. Choose Sponsorship in the message form and tell us how you would like to help.</p></details>
+<details name="faq"><summary>Where can I see the club’s officers and players?</summary><p>Scroll up to the Officers and Player profiles sections on this page.</p></details>
 </div>
 </section>
 </main>
@@ -675,6 +675,9 @@ l.addEventListener("click",function(e){if(e.target.closest("a,button"))set(false
 document.addEventListener("click",function(e){if(!e.target.closest("nav"))set(false)});
 document.addEventListener("keydown",function(e){if(e.key==="Escape")set(false)});
 window.addEventListener("resize",function(){if(window.innerWidth>1160)set(false)})})();
+
+/* FAQ: only one answer open at a time */
+document.querySelectorAll('details[name="faq"]').forEach(function(d){d.addEventListener("toggle",function(){if(d.open)document.querySelectorAll('details[name="faq"]').forEach(function(o){if(o!==d)o.open=false})})});
 
 /* ---- start ---- */
 officers.sort(byRank);ro();chips();render();mc();mr();fields();
