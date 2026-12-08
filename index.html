@@ -224,6 +224,7 @@ nav img{margin-right:0;flex:none}
 }
 @media (min-width:640px) and (max-width:1160px){.nl.open{grid-template-columns:repeat(3,1fr)}}
 .brand{display:flex;flex:none;padding:0!important;margin:0!important;background:none!important;border-radius:6px}.brand img{display:block}
+.ctag{display:inline-block;font:600 12px Barlow,sans-serif;padding:2px 10px;border-radius:999px;background:var(--gr);color:#F5CF4A;margin:0 0 6px}
 </style>
 </head>
 <body>
@@ -321,6 +322,7 @@ nav img{margin-right:0;flex:none}
 <div class="wrap">
 <h2>Achievements</h2>
 <p class="lead">Awards and trophies won by our players and the club.</p>
+<div class="chips" id="ac_a" role="group" aria-label="Achievement category"></div>
 <div class="tgrid" id="gr_a"></div>
 <div class="tmorew"><button class="btn alt" id="mo_a" type="button" hidden>Show more</button></div>
 </div>
@@ -377,6 +379,7 @@ nav img{margin-right:0;flex:none}
 <label class="full">What are you posting?<select id="t_type"><option value="t">Training</option><option value="w">Tournament</option><option value="a">Award / achievement</option></select></label>
 <label data-t="wa"><span id="t_tl">Title *</span><input id="t_title"></label>
 <label>Date *<input id="t_date" type="date"></label>
+<label data-t="a"><span>Category</span><select id="t_cat"><option value="Open">Open</option><option value="Kids">Kids</option></select></label>
 <label class="full" data-t="a"><span>Players who received it (names)</span><input id="t_players" placeholder="e.g. Mark Villanueva, Paolo Ramos"></label>
 <label class="full"><span id="t_nl">Note (optional)</span><input id="t_note"></label>
 <label class="full">Photos<input id="t_photos" type="file" accept="image/*" multiple></label>
@@ -587,9 +590,9 @@ try{await auth.sendPasswordResetEmail(val("l_e"));lmsg("If that email is registe
 
 /* ---- training gallery ---- */
 var TPAGE=6,RECENT_DAYS=90;
-var GAL={t:{col:"trainings",hide:true,sec:"training",nav:"tnav"},w:{col:"tournaments",hide:false,sec:"tournaments",nav:"wnav"},a:{col:"achievements",hide:false,sec:"achievements",nav:"anav"}};
+var GAL={t:{col:"trainings",hide:true,sec:"training",nav:"tnav"},w:{col:"tournaments",hide:false,sec:"tournaments",nav:"wnav"},a:{col:"achievements",hide:false,cats:true,sec:"achievements",nav:"anav"}};
 var TL={t:"Training",w:"Tournament",a:"Award"},S={};
-Object.keys(GAL).forEach(function(k){S[k]={r:{a:[],last:null,done:false,busy:false},o:{a:[],last:null,done:false,busy:false,open:false}}});
+Object.keys(GAL).forEach(function(k){S[k]={cat:"All",r:{a:[],last:null,done:false,busy:false},o:{a:[],last:null,done:false,busy:false,open:false}}});
 function ymd(d){return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
 function cutoff(){var d=new Date();d.setDate(d.getDate()-RECENT_DAYS);return ymd(d)}
 function gall(k){return S[k].r.a.concat(S[k].o.a)}
@@ -602,20 +605,22 @@ return o}
 function card(k,x){var ph=x.photos||[],v=vinfo(x.video),id=esc(x._id),dk=' data-k="'+k+'" data-id="'+id+'"';
 var med=ph.length?'<div class="tmedia'+(ph.length===1?' one':'')+'">'+ph.map(function(p,i){return '<button type="button"'+dk+' data-p="'+i+'" aria-label="Open photo '+(i+1)+'"><img src="'+esc(p)+'" alt="'+esc(x.title||TL[k])+' photo, '+esc(fmt(x.date))+'" loading="lazy"></button>'}).join("")+'</div>':"";
 var vid=x.video?'<button type="button" class="tvt"'+dk+' data-v="1" aria-label="Play video">'+(v.thumb?'<img src="'+esc(v.thumb)+'" alt="" loading="lazy">':"")+'<span class="play" aria-hidden="true">&#9654;</span><em>Watch video</em></button>':"";
-return '<article class="tcard'+(k==="a"?' aw':'')+'">'+med+vid+'<div class="tmeta">'+(x.title?'<h3 class="tt">'+esc(x.title)+'</h3>':'')+'<b>'+esc(fmt(x.date))+'</b>'+(x.players?'<p class="tp">Awarded to: '+esc(x.players)+'</p>':'')+(x.note?'<p>'+esc(x.note)+'</p>':'')+'</div></article>'}
-function tr(k){var z=S[k],c=GAL[k],any=z.r.a.length||z.o.a.length;$(c.sec).hidden=!any;$(c.nav).hidden=!any;
-$("gr_"+k).innerHTML=z.r.a.map(function(x){return card(k,x)}).join("")||'<p class="lead">'+(c.hide?'No recent posts yet.':'Nothing here yet.')+'</p>';
+return '<article class="tcard'+(k==="a"?' aw':'')+'">'+med+vid+'<div class="tmeta">'+(k==="a"?'<span class="ctag">'+esc(x.cat||"Open")+'</span><br>':'')+(x.title?'<h3 class="tt">'+esc(x.title)+'</h3>':'')+'<b>'+esc(fmt(x.date))+'</b>'+(x.players?'<p class="tp">Awarded to: '+esc(x.players)+'</p>':'')+(x.note?'<p>'+esc(x.note)+'</p>':'')+'</div></article>'}
+function tr(k){var z=S[k],c=GAL[k],any=z.r.a.length||z.o.a.length;var keep=c.cats&&z.cat!=="All";$(c.sec).hidden=keep?false:!any;$(c.nav).hidden=keep?false:!any;
+if(c.cats)$("ac_"+k).innerHTML=["All","Open","Kids"].map(function(n){return '<button type="button" class="chip" data-c="'+n+'" aria-pressed="'+(z.cat===n)+'">'+n+'</button>'}).join("");
+$("gr_"+k).innerHTML=z.r.a.map(function(x){return card(k,x)}).join("")||'<p class="lead">'+(c.hide?'No recent posts yet.':(keep?'No achievements in this category yet.':'Nothing here yet.'))+'</p>';
 $("mo_"+k).hidden=z.r.done||!z.r.a.length;
 if(c.hide){$("ob_"+k).hidden=z.o.open;$("ow_"+k).hidden=!z.o.open;
 $("go_"+k).innerHTML=z.o.a.map(function(x){return card(k,x)}).join("")||'<p class="lead">No older posts.</p>';
 $("om_"+k).hidden=z.o.done||!z.o.a.length}}
 async function loadG(k,g,reset){var z=S[k][g],c=GAL[k];if(!db||z.busy)return;z.busy=true;
 try{if(reset){z.a=[];z.last=null;z.done=false}
-var q=db.collection(c.col);if(c.hide)q=g==="r"?q.where("date",">=",cutoff()):q.where("date","<",cutoff());
+if(c.cats&&S[k].cat!=="All"){var r2=await db.collection(c.col).orderBy("date","asc").limit(100).get();z.a=[];r2.docs.forEach(function(d){var x=d.data();x._id=d.id;if((x.cat||"Open")===S[k].cat)z.a.push(x)});z.last=null;z.done=true}
+else{var q=db.collection(c.col);if(c.hide)q=g==="r"?q.where("date",">=",cutoff()):q.where("date","<",cutoff());
 q=q.orderBy("date","asc");if(z.last)q=q.startAfter(z.last);
 var r=await q.limit(TPAGE).get();
 r.docs.forEach(function(d){var x=d.data();x._id=d.id;z.a.push(x)});
-if(r.docs.length)z.last=r.docs[r.docs.length-1];z.done=r.docs.length<TPAGE}
+if(r.docs.length)z.last=r.docs[r.docs.length-1];z.done=r.docs.length<TPAGE}}
 catch(e){console.warn(c.col,e)}
 z.busy=false;tr(k);tadm()}
 async function loadAll(k){await loadG(k,"r",true);if(GAL[k].hide){if(!S[k].r.a.length)S[k].o.open=true;if(S[k].o.open)await loadG(k,"o",true)}}
@@ -630,6 +635,7 @@ if(c.hide){$("ob_"+k).onclick=function(){S[k].o.open=true;tr(k);loadG(k,"o",true
 $("om_"+k).onclick=function(){loadG(k,"o",false)};
 $("oh_"+k).onclick=function(){S[k].o.open=false;tr(k);$("ob_"+k).scrollIntoView({block:"center"})};
 $("go_"+k).onclick=openT}});
+$("ac_a").onclick=function(e){var b=e.target.closest("button");if(!b||!b.dataset.c)return;S.a.cat=b.dataset.c;loadAll("a")};
 $("lbx").onclick=function(){$("lb").close()};
 $("lb").onclick=function(e){if(e.target===this)this.close()};
 $("lb").onclose=function(){$("lbc").innerHTML=""};
@@ -654,14 +660,14 @@ try{var ph=[],mx=900,q=.7,tot=0;
 for(var pass=0;pass<3;pass++){ph=[];for(var i=0;i<files.length;i++)ph.push(await shrinkTo(files[i],mx,q));
 tot=ph.reduce(function(a,s){return a+s.length},0);if(tot<700000)break;mx=Math.round(mx*.72);q=Math.max(.5,q-.08)}
 if(tot>=900000){tsay("Photos are too large. Choose fewer photos.","err");b.disabled=false;return}
-await db.collection(GAL[k].col).doc(k+Date.now().toString(36)).set({date:d,title:k==="t"?"":title,players:k==="a"?val("t_players"):"",note:val("t_note"),photos:ph,video:vl,ts:Date.now()});
+await db.collection(GAL[k].col).doc(k+Date.now().toString(36)).set({date:d,title:k==="t"?"":title,players:k==="a"?val("t_players"):"",cat:k==="a"?(val("t_cat")||"Open"):"",note:val("t_note"),photos:ph,video:vl,ts:Date.now()});
 $("t_photos").value="";$("t_note").value="";$("t_video").value="";$("t_title").value="";$("t_players").value="";tsay("Posted! It now shows on the page.","ok");loadAll(k)}
 catch(e){console.error(e);tsay("Could not post. Check your internet and try again. If it keeps failing, add the Firestore rules for trainings, tournaments and achievements.","err")}
 b.disabled=false};
 function tadm(){var el=$("t_list");if(!isAdmin||!db){el.innerHTML="";return}
 var L=[];Object.keys(GAL).forEach(function(k){gall(k).forEach(function(x){L.push([k,x])})});
 L.sort(function(a,b){return String(a[1].date).localeCompare(String(b[1].date))});
-el.innerHTML=L.length?L.map(function(r){var k=r[0],x=r[1],n=(x.photos||[]).length;return '<div class="row"><span><b>'+TL[k]+'</b>: '+esc(fmt(x.date))+(x.title?', '+esc(x.title):'')+' ('+n+' photo'+(n===1?'':'s')+(x.video?', video':'')+')</span><span><button class="btn sm no" data-k="'+k+'" data-i="'+esc(x._id)+'">Delete</button></span></div>'}).join(""):'<p class="lead">Nothing posted yet.</p>'}
+el.innerHTML=L.length?L.map(function(r){var k=r[0],x=r[1],n=(x.photos||[]).length;return '<div class="row"><span><b>'+TL[k]+'</b>: '+esc(fmt(x.date))+(x.title?', '+esc(x.title):'')+(k==="a"?' ['+esc(x.cat||"Open")+']':'')+' ('+n+' photo'+(n===1?'':'s')+(x.video?', video':'')+')</span><span><button class="btn sm no" data-k="'+k+'" data-i="'+esc(x._id)+'">Delete</button></span></div>'}).join(""):'<p class="lead">Nothing posted yet.</p>'}
 $("t_list").onclick=async function(e){var b=e.target.closest("button");if(!b||!b.dataset.i)return;if(!confirm("Delete this post? This cannot be undone."))return;
 try{await db.collection(GAL[b.dataset.k].col).doc(b.dataset.i).delete();loadAll(b.dataset.k)}catch(x){console.error(x);tsay("Could not delete. Try again.","err")}};
 var _adm=adm;adm=function(){_adm();tadm()};
