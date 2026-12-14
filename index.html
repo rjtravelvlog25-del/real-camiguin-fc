@@ -388,7 +388,7 @@ nav img{margin-right:0;flex:none}
 <label data-t="pm">Emergency contact number<input id="m_ep" type="tel"></label>
 <label class="full" data-t="pom">Photo<input id="m_photo" type="file" accept="image/*"></label>
 <label data-t="x">Match type<select id="m_mt"><option>Home</option><option>Away</option><option>Friendly</option></select></label>
-<label data-t="x">Opponent *<input id="m_opp"></label>
+<label class="full" data-t="x">Opponent or full match title *<input id="m_opp" placeholder="Opponent name, or Team A vs Team B"></label>
 <label data-t="x">Date *<input id="m_mdate" type="date"></label>
 <label data-t="x">Kick-off time<input id="m_mtime" type="time"></label>
 <label class="full" data-t="x">Venue<input id="m_venue"></label>
@@ -504,7 +504,8 @@ $("chips").onclick=function(e){var b=e.target.closest(".chip");if(!b)return;cur=
 $("playerGrid").onclick=function(e){var c=e.target.closest(".pcard");if(!c)return;c.setAttribute("aria-expanded",c.getAttribute("aria-expanded")==="true"?"false":"true")};
 var fx=[{t:"Home",d:"Sat, Dec 12",h:"3:00 PM",o:"Mambajao United",v:"Home ground, Camiguin"},{t:"Friendly",d:"Sun, Dec 20",h:"4:00 PM",o:"Mahinog FC",v:"Home ground, Camiguin"},{t:"Away",d:"Sat, Jan 9",h:"2:30 PM",o:"Catarman FC",v:"Catarman"},{t:"Home",d:"Sat, Jan 23",h:"3:00 PM",o:"Sagay Rovers",v:"Home ground, Camiguin"},{t:"Friendly",d:"Sun, Feb 7",h:"9:00 AM",o:"Cagayan de Oro Select",v:"To be confirmed"}],mf="All",KC={Home:"home",Away:"away",Friendly:"fr"},KL={Home:"Home match",Away:"Away match",Friendly:"Friendly"};
 function mc(){$("mchips").innerHTML=["All","Home","Away","Friendly"].map(function(k){return '<button class="chip" aria-pressed="'+(k===mf)+'" data-k="'+k+'">'+(k==="All"?"All matches":KL[k])+'</button>'}).join("")}
-function mr(){var r=fx.filter(function(x){return mf==="All"||x.t===mf});$("mlist").innerHTML=r.length?r.map(function(x){return '<div class="mt"><div class="md">'+esc(x.d)+'<small>'+esc(x.h)+'</small></div><div><h3>Real Camiguin FC vs '+esc(x.o)+'</h3><p>'+esc(x.v)+'</p></div><span class="k '+KC[x.t]+'">'+KL[x.t]+'</span></div>'}).join(""):'<p class="lead">No matches in this group yet.</p>'}
+function mtitle(o){o=String(o||"").trim();return/\S\s+vs\.?\s/i.test(o)?o:"Real Camiguin FC vs "+o.replace(/^vs\.?\s+/i,"")}
+function mr(){var r=fx.filter(function(x){return mf==="All"||x.t===mf});$("mlist").innerHTML=r.length?r.map(function(x){return '<div class="mt"><div class="md">'+esc(x.d)+'<small>'+esc(x.h)+'</small></div><div><h3>'+esc(mtitle(x.o))+'</h3><p>'+esc(x.v)+'</p></div><span class="k '+KC[x.t]+'">'+KL[x.t]+'</span></div>'}).join(""):'<p class="lead">No matches in this group yet.</p>'}
 $("mchips").onclick=function(e){var b=e.target.closest(".chip");if(!b)return;mf=b.dataset.k;mc();mr()};
 function ap(){var e=st.email||CE,sec=st.sec||"2026110274692-83",tin=st.tin||"";CE=e;
 document.querySelectorAll(".mailx").forEach(function(a){a.href="mailto:"+e;a.textContent=e});$("cmail").href="mailto:"+e;
@@ -548,7 +549,7 @@ function fmtDay(d){return/^\d{4}-\d{2}-\d{2}$/.test(d||"")?new Date(d+"T00:00:00
 function fmtTime(t){var m=/^(\d{2}):(\d{2})$/.exec(t||"");if(!m)return t||"";var h=+m[1];return(h%12||12)+":"+m[2]+" "+(h<12?"AM":"PM")}
 $("sub").onclick=async function(){var t=$("m_type").value;
 if(!db||!isAdmin){say("Please log in as admin first.","err");return}
-if(t==="x"){if(!val("m_opp")||!val("m_mdate")){say("Please fill in the opponent and the date.","err");return}}
+if(t==="x"){if(!val("m_opp")||!val("m_mdate")){say("Please fill in the opponent or match title, and the date.","err");return}}
 else if(!val("m_n")||(t==="p"&&!val("m_pos"))||(t!=="p"&&!val("m_role"))){say("Please fill in the name and the "+(t==="p"?"position":"role")+".","err");return}
 var btn=$("sub");btn.disabled=true;
 try{var id=editId||t+Date.now().toString(36),pub;
@@ -569,8 +570,8 @@ function grp(title,arr,t){var sv=arr.filter(function(x){return x._id}),h='<h3>'+
 if(t==="p"){var q=aq.trim().toLowerCase();h='<h3>Players: '+acat+' category</h3>';none='<p class="lead">'+(sv.length?'No '+acat+' players found'+(q?' for "'+esc(aq.trim())+'"':'')+'.':'None saved yet. The page shows sample data until you save your own.')+'</p>';
 sv=sv.filter(function(x){return(x.cat||"Open")===acat&&(!q||String(x.n||"").toLowerCase().indexOf(q)>-1||String(x.no||"")===q)}).sort(byName)}
 if(!sv.length)h+=none;
-sv.forEach(function(x){var r=pv[x._id]||{},lab=t==="x"?'vs '+esc(x.o)+', '+esc(fmtDay(x.date))+' ('+esc(x.t)+')':'<b>'+esc(x.n)+'</b>'+(x.pos||x.role?', '+esc(x.pos||x.role):'')+(t==="p"?' ['+esc(x.cat||"Open")+']':'')+(r.phone?', '+esc(r.phone):'')+(r.addr?', '+esc(r.addr):'');
-h+='<div class="row"><span>'+(t==="x"?'<b>Real Camiguin FC</b> ':'')+lab+'</span><span><button class="btn sm" data-a="edit" data-t="'+t+'" data-i="'+esc(x._id)+'">Edit</button><button class="btn sm no" data-a="del" data-t="'+t+'" data-i="'+esc(x._id)+'">Delete</button></span></div>'});return h}
+sv.forEach(function(x){var r=pv[x._id]||{},lab=t==="x"?'<b>'+esc(mtitle(x.o))+'</b>, '+esc(fmtDay(x.date))+' ('+esc(x.t)+')':'<b>'+esc(x.n)+'</b>'+(x.pos||x.role?', '+esc(x.pos||x.role):'')+(t==="p"?' ['+esc(x.cat||"Open")+']':'')+(r.phone?', '+esc(r.phone):'')+(r.addr?', '+esc(r.addr):'');
+h+='<div class="row"><span>'+lab+'</span><span><button class="btn sm" data-a="edit" data-t="'+t+'" data-i="'+esc(x._id)+'">Edit</button><button class="btn sm no" data-a="del" data-t="'+t+'" data-i="'+esc(x._id)+'">Delete</button></span></div>'});return h}
 $("admlist").innerHTML=grp("Players",players,"p")+grp("Officers",officers,"o")+grp("Matches",fx,"x")}
 $("acats").onclick=function(e){var b=e.target.closest(".chip");if(!b)return;acat=b.dataset.c;adm()};
 $("asearch").oninput=function(){aq=this.value;adm()};
@@ -580,7 +581,7 @@ if(a==="edit"){var x=({p:players,o:officers,m:members,x:fx})[t].filter(function(
 if(t==="x"){$("m_mt").value=x.t;$("m_opp").value=x.o||"";$("m_mdate").value=x.date||"";$("m_mtime").value=x.time||"";$("m_venue").value=x.v||""}
 else{$("m_n").value=x.n;$("m_pos").value=x.pos||"";$("m_cat").value=x.cat||"Open";$("m_no").value=x.no||"";$("m_role").value=x.role||"";$("m_status").value=x.status||"Player";$("m_join").value=/^\d{4}-\d{2}-\d{2}$/.test(x.joined||"")?x.joined:"";
 $("m_addr").value=r.addr||"";$("m_phone").value=r.phone||"";$("m_email").value=r.email||"";$("m_ec").value=r.ec||"";$("m_ep").value=r.ep||""}
-$("sub").textContent="Save changes";say("Editing "+(t==="x"?"match vs "+x.o:x.n)+". Choose a new photo only to replace the old one.","ok");(t==="x"?$("m_opp"):$("m_n")).scrollIntoView({block:"center"});(t==="x"?$("m_opp"):$("m_n")).focus()}}
+$("sub").textContent="Save changes";say("Editing "+(t==="x"?"match: "+mtitle(x.o):x.n)+". Choose a new photo only to replace the old one.","ok");(t==="x"?$("m_opp"):$("m_n")).scrollIntoView({block:"center"});(t==="x"?$("m_opp"):$("m_n")).focus()}}
 catch(x){console.error(x);say("That change could not be saved. Try again.","err")}};
 /* upcoming tournament */
 function nsay(t,k){var m=$("n_msg");m.className="msg "+(k||"");m.textContent=t||""}
