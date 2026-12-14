@@ -583,10 +583,11 @@ $("sub").textContent="Save changes";say("Editing "+(t==="x"?"match vs "+x.o:x.n)
 catch(x){console.error(x);say("That change could not be saved. Try again.","err")}};
 /* upcoming tournament */
 function nsay(t,k){var m=$("n_msg");m.className="msg "+(k||"");m.textContent=t||""}
+function fmtFull(d){return new Date(d+"T00:00:00").toLocaleDateString("en",{weekday:"short",month:"short",day:"numeric",year:"numeric"})}
 function ticker(){var x=st.next,now=ymd(new Date(Date.now()+(new Date().getTimezoneOffset()+480)*60000)),show=!!(x&&x.name&&x.date&&(x.end||x.date)>=now);
 $("tick").hidden=!show;document.documentElement.style.scrollPaddingTop=show?"112px":"";if(!show)return;
 var days=Math.round((Date.parse(x.date)-Date.parse(now))/864e5),when=days>1?"In "+days+" days":days===1?"Tomorrow":days===0?"Today":"Happening now";
-var t=["\u26BD Upcoming tournament: "+x.name,x.match,fmtDay(x.date)+(x.end&&x.end>x.date?" to "+fmtDay(x.end):""),fmtTime(x.time),x.venue,when].filter(Boolean).join("  \u2022  ");
+var t=["\u26BD Upcoming tournament: "+x.name,x.match,fmtFull(x.date)+(x.end&&x.end>x.date?" to "+fmtFull(x.end):""),fmtTime(x.time),x.venue,when].filter(Boolean).join("  \u2022  ");
 $("tk1").textContent=$("tk2").textContent=t;document.querySelector("#tick .tm").style.animationDuration=Math.max(20,t.length/4)+"s"}
 function nfill(){var x=st.next||{};["name","match","date","end","time","venue"].forEach(function(k){$("n_"+k).value=x[k]||""})}
 $("tkp").onclick=function(){var on=$("tick").classList.toggle("stop");this.textContent=on?"Play":"Pause";this.setAttribute("aria-pressed",on)};
