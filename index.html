@@ -241,6 +241,19 @@ footer .fb span{display:block;width:44px;height:44px;border-radius:50%;backgroun
 footer .fb i{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:radial-gradient(circle,#fff 60%,transparent 62%)}
 footer .fb:hover b{text-decoration:underline}
 footer .fb b{font-weight:600}
+/* featured player */
+#featured{padding:48px 0 0}
+#featured h2{margin-bottom:18px}
+.feat{display:grid;grid-template-columns:minmax(220px,300px) 1fr;background:var(--card);color:var(--ink);border:2px solid var(--line);border-top:6px solid var(--gr);border-radius:16px;overflow:hidden;box-shadow:0 10px 26px rgba(11,61,38,.14)}
+.feat .fph{position:relative;background:linear-gradient(135deg,var(--card),var(--ac));aspect-ratio:4/5}
+.feat .fph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%}
+.feat .fph.no{display:grid;place-items:center}
+.feat .fph.no b{font:400 clamp(70px,16vw,120px) "Alfa Slab One",Georgia,serif;color:var(--gr)}
+.feat .ftxt{padding:28px 32px;display:flex;flex-direction:column;justify-content:center;gap:8px;min-width:0}
+.feat .fno{font:400 clamp(30px,6vw,52px) "Alfa Slab One",Georgia,serif;color:var(--h);line-height:1}
+.feat h3{font-size:clamp(26px,5vw,44px);color:var(--gr);overflow-wrap:anywhere}
+.feat p{margin:6px 0 0;border-left:4px solid var(--ac);padding-left:14px;color:var(--muted);font-size:clamp(16px,2.4vw,19px);max-width:48ch;overflow-wrap:anywhere}
+@media (max-width:640px){.feat{grid-template-columns:1fr}.feat .fph{aspect-ratio:1/1;max-height:380px;width:100%}.feat .fph.no{aspect-ratio:auto;min-height:140px}.feat .ftxt{padding:20px 18px 24px}}
 </style>
 </head>
 <body>
@@ -272,6 +285,12 @@ footer .fb b{font-weight:600}
 </header>
 
 <main>
+<section id="featured" hidden>
+<div class="wrap">
+<h2>Featured player</h2>
+<div class="feat" id="featbox"></div>
+</div>
+</section>
 <section id="video" hidden>
 <div class="wrap">
 <h2>Watch our club</h2>
@@ -377,6 +396,17 @@ footer .fb b{font-weight:600}
 <div class="full"><button class="btn sm" id="n_save" type="button">Save banner</button><button class="btn sm no" id="n_del" type="button">Remove banner</button></div>
 </div>
 <div class="msg" id="n_msg" role="status"></div></div>
+<div class="adm" id="fadm"><h3>Featured player (spotlight near the top of the page)</h3>
+<p class="lead">Only one player is featured at a time. Pick a player from the squad or type the details, then save. Saving again replaces the current one.</p>
+<div class="rf">
+<label class="full">Pick from the squad (optional)<select id="f_pick"><option value="">Pick from the squad (optional)</option></select></label>
+<label>Player name *<input id="f_name" maxlength="60"></label>
+<label>Jersey number<input id="f_no" type="number" min="1" max="99"></label>
+<label class="full">Short words about the player<textarea id="f_words" rows="3" maxlength="160" placeholder="e.g. Our captain and top scorer this season."></textarea></label>
+<label class="full">Photo (choose a new photo only to replace the old one)<input id="f_photo" type="file" accept="image/*"></label>
+<div class="full"><button class="btn sm" id="f_save" type="button">Save featured player</button><button class="btn sm no" id="f_del" type="button">Remove featured player</button><button class="btn sm no" id="f_new" type="button">Clear form</button></div>
+</div>
+<div class="msg" id="f_msg" role="status"></div></div>
 <div class="rf" id="mf">
 <label>Type<select id="m_type"><option value="p">Player</option><option value="o">Officer</option><option value="x">Match</option></select></label>
 <label data-t="pom">Full name *<input id="m_n"></label>
@@ -547,7 +577,7 @@ $("kit").onclick=function(){var a=document.documentElement.dataset.kit==="away";
 var COL={p:"players",o:"officers",m:"members",x:"matches"},fxs=fx.slice();
 function fields(){var t=$("m_type").value;document.querySelectorAll("#mf [data-t]").forEach(function(l){l.hidden=l.dataset.t.indexOf(t)<0})}
 $("m_type").onchange=fields;
-function shrinkData(f){return new Promise(function(res,rej){var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var s=Math.min(1,420/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext("2d").drawImage(im,0,0,c.width,c.height);res(c.toDataURL("image/jpeg",.8))};im.onerror=rej;im.src=r.result};r.onerror=rej;r.readAsDataURL(f)})}
+function shrinkData(f,mx){return new Promise(function(res,rej){var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var s=Math.min(1,(mx||420)/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext("2d").drawImage(im,0,0,c.width,c.height);res(c.toDataURL("image/jpeg",.8))};im.onerror=rej;im.src=r.result};r.onerror=rej;r.readAsDataURL(f)})}
 async function upload(id){var f=$(id).files[0];return f?await shrinkData(f):null}
 var MF=["m_n","m_pos","m_no","m_role","m_join","m_addr","m_phone","m_email","m_ec","m_ep","m_photo","m_opp","m_mdate","m_mtime","m_venue"];
 function clearForm(){MF.forEach(function(k){$(k).value=""});$("m_status").value="Player";$("m_cat").value=acat;$("m_mt").value="Home";editId=null;$("m_type").disabled=false;$("sub").textContent="Save";fields()}
@@ -606,6 +636,27 @@ if(val("n_end")&&val("n_end")<val("n_date")){nsay("The end date is earlier than 
 if((val("n_end")||val("n_date"))<today()){nsay("That date has already passed, so the banner would not show.","err");return}
 nput({name:val("n_name"),match:val("n_match"),date:val("n_date"),end:val("n_end"),time:val("n_time"),venue:val("n_venue")},"Saved. The banner is now at the top of the page.")};
 $("n_del").onclick=function(){if(confirm("Remove the banner from the page?"))nput(null,"Banner removed.")};
+var fDirty=false,fKeep=false,fPick="";
+function feat(){var f=st.feat,on=!!(f&&f.name);$("featured").hidden=!on;if(!on){$("featbox").innerHTML="";return}
+$("featbox").innerHTML='<div class="fph'+(f.photo?'':' no')+'">'+(f.photo?'<img src="'+esc(f.photo)+'" alt="Photo of '+esc(f.name)+'">':'<b>'+esc(ini(f.name))+'</b>')+'</div><div class="ftxt">'+(f.no?'<div class="fno">#'+esc(f.no)+'</div>':'')+'<h3>'+esc(f.name)+'</h3>'+(f.words?'<p>'+esc(f.words)+'</p>':'')+'</div>'}
+function fsay(t,k){var m=$("f_msg");m.className="msg "+(k||"");m.textContent=t||""}
+function ffill(){if(fDirty)return;var x=st.feat||{};$("f_name").value=x.name||"";$("f_no").value=x.no||"";$("f_words").value=x.words||"";$("f_photo").value="";fKeep=!!x.photo;fPick=""}
+function fpickfill(){var s=$("f_pick"),v=s.value;s.innerHTML='<option value="">Pick from the squad (optional)</option>'+players.filter(function(p){return p._id}).slice().sort(function(a,b){return(a.no||99)-(b.no||99)}).map(function(p){return'<option value="'+esc(p._id)+'">'+(p.no?'#'+esc(p.no)+' ':'')+esc(p.n)+' ('+esc(p.cat||"Open")+')</option>'}).join("");s.value=v}
+["f_name","f_no","f_words","f_photo"].forEach(function(i){$(i).addEventListener("input",function(){fDirty=true})});
+$("f_pick").onchange=function(){var p=players.filter(function(x){return x._id===$("f_pick").value})[0];if(!p)return;$("f_name").value=p.n||"";$("f_no").value=p.no||"";$("f_photo").value="";fPick=p.photo||"";fKeep=false;fDirty=true;fsay(p.photo?"Details and photo copied from the player profile. Add your short words, then save.":"Details copied. This player has no photo yet, so you can choose one below. Then save.","ok")};
+$("f_save").onclick=async function(){if(!db||!isAdmin){fsay("Please log in as admin first.","err");return}
+var n=val("f_name"),raw=$("f_no").value,no=parseInt(raw,10);if(!n){fsay("Please enter the player's name.","err");return}
+if(raw&&!(no>=1&&no<=99)){fsay("Jersey number must be from 1 to 99.","err");return}
+var b=this;b.disabled=true;
+try{var f=$("f_photo").files[0],ph=f?await shrinkData(f,640):(fPick||(fKeep&&st.feat&&st.feat.photo)||"");
+var o={name:n,words:val("f_words")};if(raw)o.no=no;if(ph)o.photo=ph;
+await db.collection("settings").doc("club").set({feat:o},{mergeFields:["feat"]});
+fDirty=false;fsay("Saved. The featured player now shows near the top of the page.","ok")}catch(e){console.error(e);fsay("Could not save. Check your internet and the photo, then try again.","err")}
+b.disabled=false};
+$("f_del").onclick=async function(){if(!db||!isAdmin){fsay("Please log in as admin first.","err");return}
+if(!confirm("Remove the featured player from the page?"))return;
+try{await db.collection("settings").doc("club").set({feat:null},{mergeFields:["feat"]});fDirty=false;fKeep=false;fPick="";fsay("Featured player removed.","ok")}catch(e){console.error(e);fsay("Could not remove. Try again.","err")}};
+$("f_new").onclick=function(){["f_name","f_no","f_words","f_photo","f_pick"].forEach(function(i){$(i).value=""});fKeep=false;fPick="";fDirty=true;fsay("Form cleared. Fill in the new player and save to replace the current one.","ok")};
 setInterval(ticker,60000);
 $("ssave").onclick=async function(){try{await db.collection("settings").doc("club").set({email:val("s_email"),sec:val("s_sec"),tin:val("s_tin"),video:val("s_video")},{merge:true});say("Club details saved.","ok")}catch(e){say("Club details could not be saved.","err")}};
 function sb(name,fn){db.collection(name).onSnapshot(function(s){fn(s.empty,s.docs.map(function(d){var x=d.data();x._id=d.id;return x}))},function(e){console.warn(name,e)})}
@@ -739,11 +790,11 @@ officers.sort(byRank);ro();chips();render();mc();mr();fields();
 (function(){if(!cfgOK())return;
 try{firebase.initializeApp(FIREBASE_CONFIG);db=firebase.firestore();auth=firebase.auth()}catch(e){console.error(e);db=null;return}
 loadEvery();
-sb("players",function(e,a){players=e?psample.slice():a.sort(function(x,y){return(x.no||99)-(y.no||99)});render();adm()});
+sb("players",function(e,a){players=e?psample.slice():a.sort(function(x,y){return(x.no||99)-(y.no||99)});render();adm();fpickfill()});
 sb("officers",function(e,a){officers=(e?osample.slice():a).sort(byRank);ro();adm()});
 
 sb("matches",function(e,a){fx=e?fxs.slice():a.sort(byDate).map(function(x){return{_id:x._id,t:x.mt||"Home",date:x.date,time:x.time,d:fmtDay(x.date),h:fmtTime(x.time),o:x.o,v:x.v||"To be confirmed"}});mr();adm()});
-db.collection("settings").doc("club").onSnapshot(function(d){st=d.exists?d.data():{};ap();ticker();nfill();$("s_email").value=st.email||"";$("s_sec").value=st.sec||"";$("s_tin").value=st.tin||"";$("s_video").value=st.video||""},function(){});
+db.collection("settings").doc("club").onSnapshot(function(d){st=d.exists?d.data():{};ap();ticker();nfill();feat();ffill();$("s_email").value=st.email||"";$("s_sec").value=st.sec||"";$("s_tin").value=st.tin||"";$("s_video").value=st.video||""},function(){});
 auth.onAuthStateChanged(function(u){me=u;isAdmin=!!u;pv={};if(unsubPriv){unsubPriv();unsubPriv=null}ui();
 if(u){unsubPriv=db.collection("private").onSnapshot(function(s){pv={};s.docs.forEach(function(d){var x=d.data();x._id=d.id;pv[d.id]=x});render();adm()},
 function(err){if(err&&err.code==="permission-denied"){auth.signOut();openLogin("That account is not an admin of this club.","err")}})}
